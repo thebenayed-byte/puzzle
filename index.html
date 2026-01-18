@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="manifest.json">
+<title>Puzzle Mobile</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #1e90ff, #00bfff);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  color: #fff;
+}
+
+.container {
+  width: 95%;
+  max-width: 360px;
+  text-align: center;
+}
+
+h1 {
+  margin-bottom: 10px;
+}
+
+#puzzle {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin: 20px 0;
+}
+
+.tile {
+  background: #fff;
+  color: #1e90ff;
+  font-size: 2rem;
+  font-weight: bold;
+  aspect-ratio: 1 / 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 12px;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+.empty {
+  background: transparent;
+}
+
+button {
+  width: 100%;
+  padding: 12px;
+  font-size: 1rem;
+  border: none;
+  border-radius: 10px;
+  background: #fff;
+  color: #1e90ff;
+  font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+  <h1>🧩 Puzzle Mobile</h1>
+  <p>Glisse les cases pour gagner</p>
+
+  <div id="puzzle"></div>
+
+  <button onclick="shuffle()">🔀 Mélanger</button>
+</div>
+
+<script>
+const puzzle = document.getElementById("puzzle");
+let tiles = [...Array(8).keys()].map(n => n + 1).concat(null);
+
+function render() {
+  puzzle.innerHTML = "";
+  tiles.forEach((value, index) => {
+    const tile = document.createElement("div");
+    tile.className = "tile";
+    if (value === null) {
+      tile.classList.add("empty");
+    } else {
+      tile.textContent = value;
+      tile.onclick = () => move(index);
+    }
+    puzzle.appendChild(tile);
+  });
+}
+
+function move(index) {
+  const emptyIndex = tiles.indexOf(null);
+  const validMoves = [
+    emptyIndex - 1,
+    emptyIndex + 1,
+    emptyIndex - 3,
+    emptyIndex + 3
+  ];
+
+  if (validMoves.includes(index)) {
+    [tiles[index], tiles[emptyIndex]] = [tiles[emptyIndex], tiles[index]];
+    render();
+    checkWin();
+  }
+}
+
+function shuffle() {
+  for (let i = tiles.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [tiles[i], tiles[j]] = [tiles[j], tiles[i]];
+  }
+  render();
+}
+
+function checkWin() {
+  const win = [...Array(8).keys()].map(n => n + 1).concat(null);
+  if (JSON.stringify(tiles) === JSON.stringify(win)) {
+    setTimeout(() => alert("🎉 Bravo ! Puzzle terminé !"), 200);
+  }
+}
+
+shuffle();
+</script>
+
+</body>
+</html>
